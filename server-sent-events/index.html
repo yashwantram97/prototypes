@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+  <body>
+    <h3>SSE Demo</h3>
+    <button id="closeBtn">Close Connection</button>
+    <pre id="out"></pre>
+    <script>
+      const out = document.getElementById('out');
+      const closeBtn = document.getElementById('closeBtn');
+      const es = new EventSource('http://127.0.0.1:8000/events');
+      
+      es.onmessage = (e) => { out.textContent += e.data + '\n'; };
+      es.onerror = () => { 
+        es.close();
+        closeBtn.disabled = true;
+        out.textContent += 'connection error. Connection closed. Please refresh the page to reconnect.\n'; 
+      };
+      es.onopen = () => { out.textContent += 'connection opened\n'; };
+      
+      closeBtn.onclick = () => {
+        es.close();
+        out.textContent += 'connection closed by user\n';
+      };
+      
+      window.addEventListener('beforeunload', () => {
+        es.close();
+      });
+    </script>
+  </body>
+  </html>
+
